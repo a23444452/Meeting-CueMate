@@ -60,6 +60,48 @@ describe('SettingsStore', () => {
   })
 })
 
+describe('gateway env (PPT_Generator variables)', () => {
+  const env = { LLM_BASE_URL: 'https://gw.corp/v1/', LLM_API_KEY: 'env-key', LLM_MODEL: 'gpt-corp' }
+
+  it('prefills the OpenAI-compatible provider and STT on first run', () => {
+    const s = new SettingsStore(tmpFile(), fakeCipher, env).getSettings()
+    expect(s.providers.openai).toMatchObject({ baseUrl: 'https://gw.corp/v1', model: 'gpt-corp', hasApiKey: true })
+    expect(s.stt).toMatchObject({ baseUrl: 'https://gw.corp/v1', hasApiKey: true })
+    expect(s.providers.claude.hasApiKey).toBe(false)
+  })
+
+  it('uses LLM_API_KEY only when no key was saved', () => {
+    const store = new SettingsStore(tmpFile(), fakeCipher, env)
+    expect(store.getApiKey('openai')).toBe('env-key')
+    store.updateProvider('openai', { apiKey: 'saved' })
+    expect(store.getApiKey('openai')).toBe('saved')
+    expect(store.getApiKey('claude')).toBeUndefined()
+  })
+
+  it('lets saved settings win over the env', () => {
+    const file = tmpFile()
+    new SettingsStore(file, fakeCipher, env).updateProvider('openai', { baseUrl: 'https://other/v1' })
+    expect(new SettingsStore(file, fakeCipher, env).getSettings().providers.openai.baseUrl).toBe('https://other/v1')
+  })
+})
+
+describe('STT settings', () => {
+  it('saves STT config and validates the language code', () => {
+    const store = new SettingsStore(tmpFile(), fakeCipher)
+    expect(store.updateStt({ model: 'gpt-4o-transcribe', language: 'EN' }).stt).toMatchObject({
+      model: 'gpt-4o-transcribe',
+      language: 'en'
+    })
+    expect(() => store.updateStt({ language: 'chinese!' })).toThrow()
+  })
+
+  it('remembers the consent acknowledgement', () => {
+    const file = tmpFile()
+    new SettingsStore(file, fakeCipher).acknowledgeConsent()
+    expect(new SettingsStore(file, fakeCipher).getSettings().consentAcknowledged).toBe(true)
+  })
+})
+
 describe('normalizeBaseUrl', () => {
   it('rejects non-http schemes', () => {
     expect(() => normalizeBaseUrl('file:///etc')).toThrow()

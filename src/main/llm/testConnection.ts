@@ -1,4 +1,5 @@
 import type { ConnectionResult, ProviderConfig, ProviderId } from '../../shared/types'
+import { describeFailure, ERROR_MESSAGES, fetchWithRetry, type RetryOptions } from './http'
 import { buildChatRequest, parseChatResponse } from './request'
 
 export async function testConnection(
@@ -6,7 +7,7 @@ export async function testConnection(
   cfg: ProviderConfig,
   apiKey: string | undefined,
   fetchImpl: typeof fetch = fetch,
-  timeoutMs = 15000
+  retry: RetryOptions = {}
 ): Promise<ConnectionResult> {
   if (!cfg.baseUrl) return { ok: false, message: '尚未設定 Base URL' }
   if (!cfg.model) return { ok: false, message: '尚未設定模型名稱' }
@@ -17,30 +18,22 @@ export async function testConnection(
   })
   const started = Date.now()
   try {
-    const res = await fetchImpl(req.url, {
-      method: 'POST',
-      headers: req.headers,
-      body: req.body,
-      signal: AbortSignal.timeout(timeoutMs)
-    })
+    const res = await fetchWithRetry(
+      fetchImpl,
+      req.url,
+      { method: 'POST', headers: req.headers, body: req.body },
+      { timeoutMs: 30_000, ...retry }
+    )
     const latencyMs = Date.now() - started
-    const text = await res.text()
-    if (!res.ok) {
-      return {
-        ok: false,
-        status: res.status,
-        latencyMs,
-        message: `Gateway 回應 HTTP ${res.status}：${text.slice(0, 200)}`
-      }
-    }
+    if (!res.ok) return { ok: false, status: res.status, latencyMs, message: await describeFailure(res) }
     let reply = ''
     try {
-      reply = parseChatResponse(id, JSON.parse(text))
+      reply = parseChatResponse(id, await res.json())
     } catch {
-      return { ok: false, status: res.status, latencyMs, message: '回應不是有效的 JSON' }
+      return { ok: false, status: res.status, latencyMs, message: ERROR_MESSAGES.bad_response }
     }
     return { ok: true, status: res.status, latencyMs, message: `連線成功（${latencyMs} ms）：${reply.trim()}` }
   } catch (err) {
-    return { ok: false, message: `無法連線：${(err as Error).message}` }
+    return { ok: false, message: `${ERROR_MESSAGES.network}（${(err as Error).message}）` }
   }
 }

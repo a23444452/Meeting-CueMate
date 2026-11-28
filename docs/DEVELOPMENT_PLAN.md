@@ -3,6 +3,8 @@
 > 版本：v0.2 · 日期：2026-11-28
 >
 > v0.2 決策：MVP 以 **Windows** 為主（公司筆電）；LLM 透過**公司 Gateway** 使用 Claude 與 OpenAI 模型。
+>
+> v0.3：Gateway 設定對齊 PPT_Generator 專案：OpenAI 相容介面 `{base}/chat/completions`＋Bearer（base 填到 `/v1`），Claude 走 `{base}/v1/messages`＋x-api-key；沿用 `LLM_BASE_URL`／`LLM_API_KEY`／`LLM_MODEL` 環境變數；失敗時最多重試 3 次（1 秒、2 秒退避）。Phase 1 實作完成。
 
 Meeting CueMate 是一個桌面端的即時 AI 會議助理：在線上會議中即時轉錄、依據上下文提供建議與參考答案、會後產出摘要與待辦事項，並提供面試練習／教練模式。
 
@@ -169,5 +171,7 @@ meeting-cuemate/
 
 1. ~~確認優先平台~~ → Windows
 2. ~~選定 LLM~~ → 公司 Gateway（Claude / OpenAI）；STT 供應商待 Phase 1 PoC 決定
-3. 確認公司 Gateway 的 Base URL 格式與驗證方式
-4. Phase 0 專案骨架（進行中）
+3. ~~確認公司 Gateway 的 Base URL 格式與驗證方式~~ → 見 v0.3 說明
+4. ~~Phase 0 專案骨架~~ → 完成
+5. ~~Phase 1 即時轉錄＋手動建議~~ → 完成，待在公司筆電上實測
+6. 確認公司 Gateway 是否提供語音轉文字（`/audio/transcriptions`）；若沒有，改評估其他核可的 STT 服務或本機 Whisper

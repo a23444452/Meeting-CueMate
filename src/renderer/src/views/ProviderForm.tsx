@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { AppSettings, AuthStyle, ProviderConfig, ProviderId } from '../../shared/types'
+import type { AppSettings, AuthStyle, ProviderConfig, ProviderId } from '../../../shared/types'
 
 interface Props {
   id: ProviderId
@@ -53,7 +53,7 @@ export function ProviderForm({ id, label, config, onSaved }: Props) {
       <h2>{label}</h2>
       <label>
         Gateway Base URL
-        <input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://gateway.example.com" />
+        <input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder={id === 'openai' ? 'https://<gateway>/v1' : 'https://<gateway>'} />
       </label>
       <label>
         模型名稱

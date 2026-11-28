@@ -1,9 +1,6 @@
-import type { AuthStyle, ProviderConfig, ProviderId } from '../../shared/types'
+import type { AuthStyle, ChatMessage, ProviderConfig, ProviderId } from '../../shared/types'
 
-export interface ChatMessage {
-  role: 'user' | 'assistant'
-  content: string
-}
+export type { ChatMessage }
 
 export interface HttpRequest {
   url: string
@@ -16,7 +13,7 @@ export function authHeaders(style: AuthStyle, apiKey: string): Record<string, st
 }
 
 /**
- * Builds a non-streaming chat request in the provider's native format.
+ * Builds a chat request in the provider's native format.
  * Claude uses the Anthropic Messages API; OpenAI uses Chat Completions.
  */
 export function buildChatRequest(
@@ -24,7 +21,7 @@ export function buildChatRequest(
   cfg: ProviderConfig,
   apiKey: string,
   messages: ChatMessage[],
-  opts: { system?: string; maxTokens?: number } = {}
+  opts: { system?: string; maxTokens?: number; stream?: boolean } = {}
 ): HttpRequest {
   const maxTokens = opts.maxTokens ?? 512
   const base = cfg.baseUrl.replace(/\/+$/, '')
@@ -40,6 +37,7 @@ export function buildChatRequest(
         model: cfg.model,
         max_tokens: maxTokens,
         ...(opts.system ? { system: opts.system } : {}),
+        ...(opts.stream ? { stream: true } : {}),
         messages
       })
     }
@@ -50,6 +48,7 @@ export function buildChatRequest(
     body: JSON.stringify({
       model: cfg.model,
       max_tokens: maxTokens,
+      ...(opts.stream ? { stream: true } : {}),
       messages: opts.system ? [{ role: 'system', content: opts.system }, ...messages] : messages
     })
   }
