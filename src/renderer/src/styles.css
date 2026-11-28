@@ -1,0 +1,18 @@
+:root { font-family: 'Segoe UI', 'Microsoft JhengHei', system-ui, sans-serif; color: #1f2328; background: #f6f8fa; }
+body { margin: 0; }
+.page { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+h1 { margin: 0 0 4px; font-size: 22px; }
+h2 { margin: 0 0 12px; font-size: 16px; }
+.hint { color: #59636e; font-size: 13px; }
+.card { background: #fff; border: 1px solid #d1d9e0; border-radius: 8px; padding: 16px; margin: 16px 0; }
+label { display: block; font-size: 13px; margin-bottom: 10px; }
+label input, label select { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px 8px; font-size: 14px; border: 1px solid #d1d9e0; border-radius: 6px; }
+.radio { display: inline-flex; gap: 6px; margin-right: 16px; align-items: center; }
+.radio input { width: auto; margin: 0; }
+.actions { display: flex; gap: 8px; }
+button { padding: 6px 14px; border-radius: 6px; border: 1px solid #1f6feb; background: #1f6feb; color: #fff; cursor: pointer; }
+button.secondary { background: #fff; color: #1f6feb; }
+button:disabled { opacity: .6; cursor: default; }
+.badge { background: #dafbe1; color: #1a7f37; border-radius: 10px; padding: 0 8px; font-size: 12px; margin-left: 6px; }
+.ok { color: #1a7f37; font-size: 13px; }
+.err { color: #d1242f; font-size: 13px; word-break: break-all; }
