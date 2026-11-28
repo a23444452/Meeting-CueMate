@@ -6,5 +6,6 @@ export default tseslint.config(
   { ignores: ['out/**', 'dist/**', 'node_modules/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  { languageOptions: { globals: { ...globals.node, ...globals.browser } } }
+  { languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  { files: ['src/renderer/public/*.js'], languageOptions: { globals: globals.audioWorklet } }
 )
